@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>З Днем Народження!</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #1a1a1a;
+      color: #fff;
+    }
+
+    /* Контейнер для заднього плану з адаптивним фото */
+    .background-container {
+      position: absolute;
+      top: 0;
+      width: 50%;
+      left: 25%;
+      height: 100%;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 1s ease;
+      box-shadow: 0 0 50px rgba(0,0,0,0.8);
+      background-image: url('./image/photo_2026-08-09_22-52-28.jpg');
+      background-size: contain;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    /* Адаптація для мобільних пристроїв */
+    @media (max-width: 768px) {
+      .background-container {
+        width: 80%;
+        left: 10%;
+      }
+    }
+    @media (max-width: 480px) {
+      .background-container {
+        width: 95%;
+        left: 2.5%;
+      }
+    }
+
+    .background-container.active {
+      opacity: 1;
+    }
+
+    /* Сцена з конвертом та листівкою */
+    .greeting-stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      background: radial-gradient(circle, #2c3e50, #000);
+      transition: opacity 0.8s ease;
+    }
+
+    /* Конверт */
+    .envelope-wrapper {
+      position: relative;
+      width: 320px;
+      height: 220px;
+      background-color: #e74c3c;
+      border-radius: 8px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: transform 0.5s ease;
+    }
+
+    /* Клапан конверта */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-left: 160px solid transparent;
+      border-right: 160px solid transparent;
+      border-top: 120px solid #c0392b;
+      transform-origin: top;
+      transition: transform 0.6s ease 0.2s;
+      z-index: 3;
+      border-radius: 8px;
+    }
+
+    /* Кружечок-кнопка для натискання */
+    .seal-button {
+      position: relative;
+      z-index: 4;
+      width: 65px;
+      height: 65px;
+      background: linear-gradient(135deg, #f1c40f, #f39c12);
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      font-weight: bold;
+      color: #333;
+      font-size: 14px;
+      text-transform: uppercase;
+      text-align: center;
+      animation: pulse 1.8s infinite;
+      user-select: none;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(241, 196, 15, 0.7); }
+      70% { transform: scale(1.08); box-shadow: 0 0 0 15px rgba(241, 196, 15, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(241, 196, 15, 0); }
+    }
+
+    /* Листівка з текстом */
+    .card {
+      position: absolute;
+      width: 90%;
+      max-width: 550px;
+      background: #ffffff;
+      color: #2c3e50;
+      padding: 20px 15px;
+      border-radius: 12px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      text-align: center;
+      opacity: 0;
+      transform: translateY(50px) scale(0.8);
+      transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .card h1 {
+      color: #e74c3c;
+      margin-bottom: 15px;
+      font-size: 26px;
+    }
+
+    .card p {
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    /* Блок із таймером */
+    .timer-backdrop {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(0, 0, 0, 0.8);
+      color: #ffffff;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 10px 18px;
+      border-radius: 25px;
+      border: 2px solid #f1c40f;
+      font-size: 18px;
+      font-weight: bold;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      z-index: 100;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.6);
+      text-align: center;
+    }
+
+    .timer-backdrop #seconds {
+      color: #f1c40f;
+      font-size: 22px;
+    }
+
+    @media (max-width: 600px) {
+      .timer-backdrop {
+        top: 15px;
+        right: 50%;
+        transform: translateX(50%);
+        width: 85%;
+        max-width: 280px;
+        font-size: 16px;
+        padding: 8px 14px;
+      }
+
+      .card {
+        max-height: 75vh;
+        overflow-y: auto;
+      }
+    }
+
+    /* Стан після натискання */
+    .opened .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .opened .envelope-wrapper {
+      transform: translateY(150px) scale(0.6);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .opened .card {
+      opacity: 1;
+      transform: translateY(20px) scale(1);
+      pointer-events: auto;
+    }
+
+    .opened .timer-backdrop {
+      opacity: 1;
+    }
+
+    #confetti-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .mm {
+      text-align: left;
+      padding: 10px 0 0 0;
+    }
+
+    .mm p {
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="background-container" id="backgroundContainer"></div>
+
+  <div class="greeting-stage" id="stage">
+    
+    <div class="timer-backdrop" id="timerBackdrop">
+      Сюрприз через: <span id="seconds">30</span>
+    </div>
+
+    <div class="envelope-wrapper" id="envelope">
+      <div class="envelope-flap"></div>
+      <div class="seal-button" id="openBtn">Тисни!</div>
+    </div>
+
+    <div class="card" id="card">
+      <h1>Ярославівно, з Днем народження! 🥰🌸</h1>
+      <div class="mm">
+        <p>Бажаю тобі побільше щасливих моментів, приємних несподіванок і приводів для щирої усмішки! Нехай життя не втомлюється тебе дивувати, дарує цікаві можливості, приємні зустрічі та здійснення всіх мрій!</p>
+        <p>Бажаю завжди мати гарний настрій, сили на всі свої плани, час на себе кохану і людей поруч, з якими легко, весело та комфортно.</p>
+        <p>Нехай приводів для радості буде більше, ніж причин для переживань, а кожен день приносить щось хороше! 😁❤️</p>
+        <p>Залишайся такою ж чудовою! Міцно обіймаю і бажаю, щоб усе в тебе було саме так, як ти хочеш! ❤️🥂</p>
+      </div>
+    </div>
+
+  </div>
+
+  <canvas id="confetti-canvas"></canvas>
+
+<script>
+  const stage = document.getElementById('stage');
+  const openBtn = document.getElementById('openBtn');
+  const secondsSpan = document.getElementById('seconds');
+  const backgroundContainer = document.getElementById('backgroundContainer');
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+
+  // Ініціалізація аудіо з вашої папки
+  // Переконайтеся, що розширення файлу вказано вірно (.mp3, .wav тощо)
+  const bgMusic = new Audio('./muz/ВЛАД ЛИКОВ - З ДНЕМ НАРОДЖЕННЯ ( ПРЕМЄРА ) - Влад Ликов.mp3');
+
+  let countdown = 30;
+  let confettiArray = [];
+  let timerInterval = null;
+
+  // Відкриття конверта при кліку
+  openBtn.addEventListener('click', () => {
+    if (!stage.classList.contains('opened')) {
+      // Підготовка/завантаження аудіо при першому кліку користувача
+      bgMusic.load(); 
+      stage.classList.add('opened');
+      startTimer();
+    }
+  });
+
+  // Функція таймера
+  function startTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    
+    countdown = 30;
+    secondsSpan.textContent = countdown;
+
+    timerInterval = setInterval(() => {
+      countdown--;
+      secondsSpan.textContent = countdown;
+
+      if (countdown <= 0) {
+        clearInterval(timerInterval);
+        showFinalAnimation();
+      }
+    }, 1000);
+  }
+
+  // Перехід до фону, анімації та ВІДТВОРЕННЯ МУЗИКИ
+  function showFinalAnimation() {
+    // Запуск відтворення музики
+    bgMusic.play().catch(error => {
+      console.log("Помилка відтворення аудіо:", error);
+    });
+
+    stage.style.opacity = '0';
+    setTimeout(() => {
+      stage.style.display = 'none';
+    }, 800);
+
+    backgroundContainer.classList.add('active');
+
+    initRibbons();
+    animateRibbons();
+  }
+
+  // Розмір Canvas
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  // Генерація стрічок конфеті
+  function initRibbons() {
+    const colors = ['#f1c40f', '#e74c3c', '#3498db', '#2ecc71', '#9b59b6', '#ff007f', '#00f0ff'];
+    confettiArray = [];
+    for (let i = 0; i < 90; i++) {
+      confettiArray.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        width: Math.random() * 6 + 4,
+        height: Math.random() * 45 + 25,
+        speedY: Math.random() * 3 + 2.5,
+        speedX: Math.random() * 2 - 1,
+        rotation: Math.random() * 360,
+        rotationSpeed: Math.random() * 3 - 1.5
+      });
+    }
+  }
+
+  // Анімація падіння стрічок
+  function animateRibbons() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    confettiArray.forEach((p) => {
+      p.y += p.speedY;
+      p.x += Math.sin(p.y / 20) * 1.5;
+      p.rotation += p.rotationSpeed;
+
+      if (p.y > canvas.height) {
+        p.y = -50;
+        p.x = Math.random() * canvas.width;
+      }
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate((p.rotation * Math.PI) / 180);
+      ctx.fillStyle = p.color;
+      
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(-p.width / 2, -p.height / 2, p.width, p.height, 3);
+      } else {
+        ctx.rect(-p.width / 2, -p.height / 2, p.width, p.height);
+      }
+      ctx.fill();
+      
+      ctx.restore();
+    });
+
+    requestAnimationFrame(animateRibbons);
+  }
+</script>
+</body>
+</html>
